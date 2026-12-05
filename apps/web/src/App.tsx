@@ -1,4 +1,5 @@
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { Activity, Database, GitBranch, Layers3, LogIn, Plus, RefreshCw, Search, ShieldCheck, Tags, Users } from "lucide-react";
 type Organization = { id: string; name: string; slug: string; role: string };
 type User = { id: string; fullName: string; email: string };
