@@ -65,7 +65,7 @@ export default function App() {
       return response.json() as Promise<{ accessToken: string }>;
     }).then(async result => { if (active && result?.accessToken) await acceptSession(result.accessToken); }).catch(() => undefined);
     return () => { active = false; };
-  }, [];
+  }, []);
   useEffect(() => { if (token && organizationId) loadAssets(organizationId).catch(e => setError(e.message)); }, [organizationId, token, loadAssets]);
   async function submitAuth(event: FormEvent) {
     event.preventDefault(); setLoading(true); setError("");
