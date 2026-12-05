@@ -1,0 +1,28 @@
+{
+  "name": "dataatlas",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev --workspace @dataatlas/api",
+    "dev:web": "npm run dev --workspace @dataatlas/web",
+    "build": "npm run build --workspace @dataatlas/api && npm run build --workspace @dataatlas/web",
+    "typecheck": "npm run typecheck --workspace @dataatlas/api && npm run typecheck --workspace @dataatlas/web",
+    "test": "npm run test --workspace @dataatlas/api",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0"
+  }
+}

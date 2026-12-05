@@ -1,0 +1,66 @@
+{
+  "services": {
+    "mongo": {
+      "image": "mongo:8",
+      "restart": "unless-stopped",
+      "environment": {
+        "MONGO_INITDB_DATABASE": "dataatlas"
+      },
+      "ports": [
+        "27019:27017"
+      ],
+      "volumes": [
+        "dataatlas-mongo:/data/db"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "--eval",
+          "db.adminCommand('ping').ok"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 5
+      }
+    },
+    "api": {
+      "build": {
+        "context": ".",
+        "dockerfile": "apps/api/Dockerfile"
+      },
+      "env_file": [
+        ".env"
+      ],
+      "environment": {
+        "API_PORT": "4200",
+        "WEB_ORIGIN": "http://localhost:5175",
+        "MONGODB_URI": "mongodb://mongo:27017/dataatlas"
+      },
+      "ports": [
+        "4200:4200"
+      ],
+      "depends_on": {
+        "mongo": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "web": {
+      "build": {
+        "context": ".",
+        "dockerfile": "apps/web/Dockerfile"
+      },
+      "ports": [
+        "5175:80"
+      ],
+      "depends_on": [
+        "api"
+      ]
+    }
+  },
+  "volumes": {
+    "dataatlas-mongo": {}
+  }
+}
