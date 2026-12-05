@@ -1,4 +1,4 @@
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 const base = { timestamps: true, versionKey: false };
 const assetSchema = new Schema({ organizationId: { type: Schema.Types.ObjectId, required: true, index: true }, qualifiedName: { type: String, required: true, trim: true }, displayName: { type: String, required: true, trim: true }, description: { type: String, default: "" }, assetType: { type: String, enum: ["database", "schema", "table", "view", "dashboard", "report", "file", "stream", "api"], required: true }, sourceSystem: { type: String, required: true }, domain: { type: String, required: true }, ownerId: { type: Schema.Types.ObjectId, required: true }, stewardId: Schema.Types.ObjectId, classification: { type: String, enum: ["public", "internal", "confidential", "restricted"], default: "internal" }, tags: { type: [String], default: [] }, metadata: { type: Schema.Types.Mixed, default: {} }, status: { type: String, enum: ["draft", "active", "deprecated"], default: "active" } }, base);
 assetSchema.index({ organizationId: 1, qualifiedName: 1 }, { unique: true });
@@ -10,7 +10,7 @@ const ruleSchema = new Schema({ organizationId: { type: Schema.Types.ObjectId, r
 ruleSchema.index({ organizationId: 1, assetId: 1, name: 1 }, { unique: true });
 const requestSchema = new Schema({ organizationId: { type: Schema.Types.ObjectId, required: true, index: true }, assetId: { type: Schema.Types.ObjectId, ref: "DataAsset", required: true }, requestType: { type: String, enum: ["access", "classification_change", "ownership_change", "policy_exception"], required: true }, title: { type: String, required: true }, justification: { type: String, required: true }, requestedBy: { type: Schema.Types.ObjectId, required: true }, reviewerId: Schema.Types.ObjectId, status: { type: String, enum: ["submitted", "in_review", "approved", "rejected", "cancelled"], default: "submitted" }, decisionNote: String, decidedAt: Date }, base);
 requestSchema.index({ organizationId: 1, status: 1, createdAt: -1 });
-export const DataAsset = models.DataAsset ?? model("DataAsset", assetSchema);
-export const LineageEdge = models.LineageEdge ?? model("LineageEdge", lineageSchema);
-export const QualityRule = models.QualityRule ?? model("QualityRule", ruleSchema);
-export const GovernanceRequest = models.GovernanceRequest ?? model("GovernanceRequest", requestSchema);
+export const DataAsset: mongoose.Model<any> = (mongoose.models.DataAsset as mongoose.Model<any> | undefined) ?? mongoose.model<any>("DataAsset", assetSchema);
+export const LineageEdge: mongoose.Model<any> = (mongoose.models.LineageEdge as mongoose.Model<any> | undefined) ?? mongoose.model<any>("LineageEdge", lineageSchema);
+export const QualityRule: mongoose.Model<any> = (mongoose.models.QualityRule as mongoose.Model<any> | undefined) ?? mongoose.model<any>("QualityRule", ruleSchema);
+export const GovernanceRequest: mongoose.Model<any> = (mongoose.models.GovernanceRequest as mongoose.Model<any> | undefined) ?? mongoose.model<any>("GovernanceRequest", requestSchema);
