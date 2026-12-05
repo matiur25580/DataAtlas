@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-const base = { timestamps: true, versionKey: false };
+const base = { timestamps: true, versionKey: false as const };
 const assetSchema = new Schema({ organizationId: { type: Schema.Types.ObjectId, required: true, index: true }, qualifiedName: { type: String, required: true, trim: true }, displayName: { type: String, required: true, trim: true }, description: { type: String, default: "" }, assetType: { type: String, enum: ["database", "schema", "table", "view", "dashboard", "report", "file", "stream", "api"], required: true }, sourceSystem: { type: String, required: true }, domain: { type: String, required: true }, ownerId: { type: Schema.Types.ObjectId, required: true }, stewardId: Schema.Types.ObjectId, classification: { type: String, enum: ["public", "internal", "confidential", "restricted"], default: "internal" }, tags: { type: [String], default: [] }, metadata: { type: Schema.Types.Mixed, default: {} }, status: { type: String, enum: ["draft", "active", "deprecated"], default: "active" } }, base);
 assetSchema.index({ organizationId: 1, qualifiedName: 1 }, { unique: true });
 assetSchema.index({ organizationId: 1, domain: 1, assetType: 1, status: 1 });
