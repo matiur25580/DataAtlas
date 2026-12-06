@@ -56,18 +56,20 @@ router.post("/quality-profile-runs", allowRoles("owner", "admin", "data_steward"
     const organizationId = org(req);
     const asset = await DataAsset.findOne({ _id: parsed.data.assetId, organizationId, status: "active" }).select("_id").lean();
     if (!asset) { res.status(404).json({ error: { code: "ASSET_NOT_FOUND", message: "Active data asset was not found in this organization." } }); return; }
-    const rules = await QualityRule.find({ organizationId, assetId: asset._id, status: "active" }).lean();
+    const resolvedAssetId = String((asset as unknown as { _id: unknown })._id);
+    const rules = await QualityRule.find({ organizationId, assetId: resolvedAssetId, status: "active" }).lean();
     if (!rules.length) { res.status(422).json({ error: { code: "NO_ACTIVE_QUALITY_RULES", message: "Create at least one active quality rule for this asset before profiling." } }); return; }
     let results;
     try { results = evaluateQualityProfile(rules as never[], parsed.data.sampleRows as never[], new Date()); }
     catch (error) { res.status(422).json({ error: { code: "INVALID_QUALITY_RULE", message: error instanceof Error ? error.message : "A configured quality rule cannot be evaluated." } }); return; }
     const passedRules = results.filter(result => result.passed).length;
-    const run = await QualityProfileRun.create({ organizationId, assetId: asset._id, sampleCount: parsed.data.sampleRows.length, passedRules, failedRules: results.length - passedRules, results, generatedBy: actor(req), methodologyVersion: "dataatlas-profile-v1" });
+    const run = await QualityProfileRun.create({ organizationId, assetId: resolvedAssetId, sampleCount: parsed.data.sampleRows.length, passedRules, failedRules: results.length - passedRules, results, generatedBy: actor(req), methodologyVersion: "dataatlas-profile-v1" });
+    const runRecord = run as unknown as { _id: unknown; createdAt?: Date; sampleCount: number; failedRules: number };
     await Promise.all(results.map(result => QualityRule.updateOne(
-      { _id: result.ruleId, organizationId, assetId: asset._id },
-      { $set: { lastResult: result.passed ? "passed" : "failed", lastRunAt: run.createdAt ?? new Date(), lastPassRate: result.passRate, lastFailureCount: result.failedRows } },
+      { _id: result.ruleId, organizationId, assetId: resolvedAssetId },
+      { $set: { lastResult: result.passed ? "passed" : "failed", lastRunAt: runRecord.createdAt ?? new Date(), lastPassRate: result.passRate, lastFailureCount: result.failedRows } },
     )));
-    await audit(req, "quality.profile_run.completed", "quality_profile_run", String(run._id), { assetId: String(asset._id), sampleCount: run.sampleCount, passedRules, failedRules: run.failedRules });
+    await audit(req, "quality.profile_run.completed", "quality_profile_run", String(runRecord._id), { assetId: resolvedAssetId, sampleCount: runRecord.sampleCount, passedRules, failedRules: runRecord.failedRules });
     res.status(201).json({ item: run });
   } catch (error) { next(error); }
 });
