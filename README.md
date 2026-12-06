@@ -33,7 +33,7 @@ owner, admin, data_steward, data_engineer, analyst, reviewer. Write operations a
 
 ## Security and operational boundaries
 Refresh tokens are random opaque values stored only as SHA-256 digests and delivered in HttpOnly cookies. Access tokens expire after 15 minutes. Passwords use Node.js scrypt with per-password random salts. Audit records are append-only by application convention.
-Production must supply a high-entropy JWT_ACCESS_SECRET from a secret manager and use HTTPS. Email invitations, SSO/MFA, external catalog scanners, external catalog scanners, lineage ingestion, file storage, and real policy execution are not implemented or claimed.
+Production must supply a high-entropy JWT_ACCESS_SECRET from a secret manager and use HTTPS. Email invitations, SSO/MFA, external catalog scanners, lineage ingestion, file storage, and real policy execution are not implemented or claimed.
 
 ## Milestones
 - Milestone 1: MERN TypeScript foundation, API, MongoDB, health checks, Docker, tests and CI.
@@ -45,3 +45,10 @@ Production must supply a high-entropy JWT_ACCESS_SECRET from a secret manager an
 - Supported safe rule expressions: `not_null:field`, `unique:field`, `allowed_values:field:value1,value2`, `number_range:field:min:max`, `max_age_days:field:days`, and `same_as:fieldA:fieldB`.
 - Profile requests are bounded to 500 rows and 100 scalar fields per row. Raw sample values are evaluated in memory and are not persisted; profile runs store aggregate pass/fail counts, rates, rule metadata and methodology version.
 - Quality rules retain their latest aggregate result and profile history is tenant-scoped and audit logged. This is sample-based profiling, not a live connector or scheduled scanner.
+
+## Milestone 4 — Access review and certification
+
+- Create tenant-scoped review campaigns with a defined review period, due date and 1–100 declared access entries tied to active catalog assets.
+- Record user, service-account, group or role access references and access levels with business justifications.
+- Reviewers record retain, revoke-recommended or exception decisions with mandatory rationale. Campaigns can be completed only after every entry is decided.
+- All campaign lifecycle and decision changes are audit logged and role-gated. Revoke is an auditable recommendation only; no external identity-provider or data-platform permissions are changed.
