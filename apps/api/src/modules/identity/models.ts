@@ -1,0 +1,14 @@
+import mongoose, { Schema } from "mongoose";
+const options = { timestamps: true, versionKey: false as const };
+const userSchema = new Schema({ fullName: { type: String, required: true, trim: true, maxlength: 120 }, email: { type: String, required: true, unique: true, lowercase: true, trim: true }, passwordHash: { type: String, required: true, select: false }, status: { type: String, enum: ["active", "disabled"], default: "active" } }, options);
+const organizationSchema = new Schema({ name: { type: String, required: true, trim: true }, slug: { type: String, required: true, unique: true, lowercase: true }, status: { type: String, enum: ["active", "suspended"], default: "active" } }, options);
+const membershipSchema = new Schema({ organizationId: { type: Schema.Types.ObjectId, ref: "Organization", required: true, index: true }, userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true }, role: { type: String, enum: ["owner", "admin", "data_steward", "data_engineer", "analyst", "reviewer"], default: "analyst" }, status: { type: String, enum: ["active", "suspended"], default: "active" } }, options);
+membershipSchema.index({ organizationId: 1, userId: 1 }, { unique: true });
+const sessionSchema = new Schema({ userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true }, tokenHash: { type: String, required: true, unique: true }, expiresAt: { type: Date, required: true, index: { expires: 0 } }, revokedAt: Date }, options);
+const auditSchema = new Schema({ organizationId: { type: Schema.Types.ObjectId, required: true, index: true }, actorId: { type: Schema.Types.ObjectId, required: true }, action: { type: String, required: true }, resourceType: { type: String, required: true }, resourceId: { type: String, required: true }, details: { type: Schema.Types.Mixed, default: {} }, occurredAt: { type: Date, default: Date.now } }, { versionKey: false, strict: true });
+auditSchema.index({ organizationId: 1, occurredAt: -1 });
+export const User: mongoose.Model<any> = (mongoose.models.User as mongoose.Model<any> | undefined) ?? mongoose.model<any>("User", userSchema);
+export const Organization: mongoose.Model<any> = (mongoose.models.Organization as mongoose.Model<any> | undefined) ?? mongoose.model<any>("Organization", organizationSchema);
+export const Membership: mongoose.Model<any> = (mongoose.models.Membership as mongoose.Model<any> | undefined) ?? mongoose.model<any>("Membership", membershipSchema);
+export const Session: mongoose.Model<any> = (mongoose.models.Session as mongoose.Model<any> | undefined) ?? mongoose.model<any>("Session", sessionSchema);
+export const AuditEvent: mongoose.Model<any> = (mongoose.models.AuditEvent as mongoose.Model<any> | undefined) ?? mongoose.model<any>("AuditEvent", auditSchema);

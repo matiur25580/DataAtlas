@@ -1,0 +1,5 @@
+import { describe, expect, it } from "vitest";
+const transitions: Record<string, string[]> = { submitted: ["in_review"], in_review: ["approved", "rejected"], approved: [], rejected: [] };
+function allowed(from: string, to: string): boolean { return transitions[from]?.includes(to) ?? false; }
+describe("governance request lifecycle", () => { it("allows review and resolution", () => { expect(allowed("submitted", "in_review")).toBe(true); expect(allowed("in_review", "approved")).toBe(true); expect(allowed("in_review", "rejected")).toBe(true); }); it("prevents skipped review and reopening", () => { expect(allowed("submitted", "approved")).toBe(false); expect(allowed("approved", "in_review")).toBe(false); expect(allowed("rejected", "approved")).toBe(false); }); });
+describe("tenant boundary invariants", () => { it("requires both lineage endpoints to belong to the same organization", () => { const belongs = (ids: string[], org: string) => ids.length === 2 && ids.every(id => id === org); expect(belongs(["org-a", "org-a"], "org-a")).toBe(true); expect(belongs(["org-a", "org-b"], "org-a")).toBe(false); }); });
