@@ -25,3 +25,12 @@ Lineage requires both endpoints to exist in the caller's organization and reject
 Governance requests cover access, classification change, ownership change, and policy exception. They progress submitted → in_review → approved/rejected. Decisions require a note. Audit events record asset, lineage, quality-rule, and request actions.
 
 Roles: owner, admin, data_steward, data_engineer, analyst, reviewer. API authorization is enforced server-side. A resource outside the active tenant is returned as not found.
+
+## Data quality profiling — Milestone 3
+
+- `GET /organizations/:organizationId/quality-profile-runs?page=1&limit=25&assetId=:assetId` — list tenant-scoped aggregate profile history.
+- `POST /organizations/:organizationId/quality-profile-runs` — execute active rules for an asset. Body: `{ "assetId": "...", "sampleRows": [{ "email": "a@example.com", "status": "active" }] }`.
+- The API accepts 1–500 sample objects, each with at most 100 scalar fields. Raw sample values are processed in memory only and are never included in stored run documents or audit metadata.
+- Supported deterministic expressions: `not_null:field`, `unique:field`, `allowed_values:field:value1,value2`, `number_range:field:min:max`, `max_age_days:field:days`, `same_as:fieldA:fieldB`. The expression operation must match the registered rule dimension.
+- Pass rate is successful sample rows divided by sample count. A rule passes when its pass rate meets or exceeds its configured threshold. Run records include per-rule pass rate, passed/failed row counts, severity and methodology version `dataatlas-profile-v1`.
+- Only owner, admin, data_steward and data_engineer roles can execute a profile. Reads require active organization membership. A profile cannot be run against an asset or rules from another organization.
