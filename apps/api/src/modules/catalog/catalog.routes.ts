@@ -1,6 +1,8 @@
 import { Router, type Request } from "express";
 import { z } from "zod";
 import { DataAsset, GovernanceRequest, LineageEdge, QualityRule } from "./catalog.models.js";
+import { QualityProfileRun } from "./quality-profile-run.model.js";
+import { evaluateQualityProfile } from "./quality-profiling.logic.js";
 import { AuditEvent, Membership } from "../identity/models.js";
 import { allowRoles, requireOrganization } from "../identity/auth.middleware.js";
 const router = Router({ mergeParams: true });
@@ -27,4 +29,49 @@ router.post("/governance-requests", async (req, res, next) => { try { const pars
 router.patch("/governance-requests/:requestId/decision", allowRoles("owner", "admin", "data_steward", "reviewer"), async (req, res, next) => { try { const parsed = z.object({ status: z.enum(["in_review", "approved", "rejected"]), decisionNote: z.string().trim().min(5).max(1000).optional() }).safeParse(req.body); if (!parsed.success) { res.status(400).json({ error: { code: "VALIDATION_ERROR", issues: parsed.error.issues } }); return; } const item = await GovernanceRequest.findOne({ _id: req.params.requestId, organizationId: org(req) }); if (!item) { res.status(404).json({ error: { code: "REQUEST_NOT_FOUND" } }); return; } const allowed = (item.status === "submitted" && parsed.data.status === "in_review") || (item.status === "in_review" && ["approved", "rejected"].includes(parsed.data.status)); if (!allowed) { res.status(409).json({ error: { code: "INVALID_GOVERNANCE_TRANSITION" } }); return; } if (["approved", "rejected"].includes(parsed.data.status) && !parsed.data.decisionNote) { res.status(400).json({ error: { code: "DECISION_NOTE_REQUIRED" } }); return; } item.status = parsed.data.status; item.reviewerId = actor(req) as never; if (parsed.data.decisionNote) item.decisionNote = parsed.data.decisionNote; if (["approved", "rejected"].includes(item.status)) item.decidedAt = new Date(); await item.save(); await audit(req, "governance.request.decided", "governance_request", String(item._id), { status: item.status, decisionNote: item.decisionNote }); res.json({ item }); } catch (error) { next(error); } });
 router.get("/audit-events", allowRoles("owner", "admin", "data_steward", "reviewer"), async (req, res, next) => { try { const items = await AuditEvent.find({ organizationId: org(req) }).sort({ occurredAt: -1 }).limit(100).lean(); res.json({ items }); } catch (error) { next(error); } });
 router.get("/members", async (req, res, next) => { try { const memberships = await Membership.find({ organizationId: org(req), status: "active" }).populate("userId", "fullName email").lean(); res.json({ items: memberships.map(m => ({ id: String(m._id), role: m.role, user: m.userId })) }); } catch (error) { next(error); } });
+
+const sampleValue = z.union([z.string().max(2000), z.number().finite(), z.boolean(), z.null()]);
+const profileInput = z.object({
+  assetId: z.string().min(1),
+  sampleRows: z.array(z.record(z.string().max(100), sampleValue).superRefine((row, ctx) => {
+    if (Object.keys(row).length > 100) ctx.addIssue({ code: "custom", message: "A sample row cannot contain more than 100 fields." });
+  })).min(1).max(500),
+});
+router.get("/quality-profile-runs", async (req, res, next) => {
+  try {
+    const { page: p, limit } = page(req);
+    const filter: Record<string, unknown> = { organizationId: org(req) };
+    if (typeof req.query.assetId === "string") filter.assetId = req.query.assetId;
+    const [items, total] = await Promise.all([
+      QualityProfileRun.find(filter).populate("assetId", "qualifiedName displayName").populate("generatedBy", "fullName email").sort({ createdAt: -1 }).skip((p - 1) * limit).limit(limit).lean(),
+      QualityProfileRun.countDocuments(filter),
+    ]);
+    res.json({ items, pagination: { page: p, limit, total, pages: Math.ceil(total / limit) } });
+  } catch (error) { next(error); }
+});
+router.post("/quality-profile-runs", allowRoles("owner", "admin", "data_steward", "data_engineer"), async (req, res, next) => {
+  try {
+    const parsed = profileInput.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: { code: "VALIDATION_ERROR", issues: parsed.error.issues } }); return; }
+    const organizationId = org(req);
+    const asset = await DataAsset.findOne({ _id: parsed.data.assetId, organizationId, status: "active" }).select("_id").lean();
+    if (!asset) { res.status(404).json({ error: { code: "ASSET_NOT_FOUND", message: "Active data asset was not found in this organization." } }); return; }
+    const resolvedAssetId = String((asset as unknown as { _id: unknown })._id);
+    const rules = await QualityRule.find({ organizationId, assetId: resolvedAssetId, status: "active" }).lean();
+    if (!rules.length) { res.status(422).json({ error: { code: "NO_ACTIVE_QUALITY_RULES", message: "Create at least one active quality rule for this asset before profiling." } }); return; }
+    let results;
+    try { results = evaluateQualityProfile(rules as never[], parsed.data.sampleRows as never[], new Date()); }
+    catch (error) { res.status(422).json({ error: { code: "INVALID_QUALITY_RULE", message: error instanceof Error ? error.message : "A configured quality rule cannot be evaluated." } }); return; }
+    const passedRules = results.filter(result => result.passed).length;
+    const run = await QualityProfileRun.create({ organizationId, assetId: resolvedAssetId, sampleCount: parsed.data.sampleRows.length, passedRules, failedRules: results.length - passedRules, results, generatedBy: actor(req), methodologyVersion: "dataatlas-profile-v1" });
+    const runRecord = run as unknown as { _id: unknown; createdAt?: Date; sampleCount: number; failedRules: number };
+    await Promise.all(results.map(result => QualityRule.updateOne(
+      { _id: result.ruleId, organizationId, assetId: resolvedAssetId },
+      { $set: { lastResult: result.passed ? "passed" : "failed", lastRunAt: runRecord.createdAt ?? new Date(), lastPassRate: result.passRate, lastFailureCount: result.failedRows } },
+    )));
+    await audit(req, "quality.profile_run.completed", "quality_profile_run", String(runRecord._id), { assetId: resolvedAssetId, sampleCount: runRecord.sampleCount, passedRules, failedRules: runRecord.failedRules });
+    res.status(201).json({ item: run });
+  } catch (error) { next(error); }
+});
+
 export { router as catalogRouter };
