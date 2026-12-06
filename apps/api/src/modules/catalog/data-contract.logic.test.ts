@@ -1,0 +1,9 @@
+import {describe,expect,it} from "vitest";
+import {evaluateContract,type ContractField,type ContractRow} from "./data-contract.logic.js";
+const fields:ContractField[]=[{name:"customer_id",type:"string",required:true},{name:"amount",type:"number",required:true},{name:"active",type:"boolean",required:false},{name:"created_at",type:"date",required:true}];
+describe("data contract evaluation",()=>{
+it("accepts rows conforming to the registered schema",()=>{const rows:ContractRow[]=[{customer_id:"C-1",amount:12,active:true,created_at:"2026-12-01T00:00:00Z"},{customer_id:"C-2",amount:4,active:false,created_at:"2026-12-02"}];expect(evaluateContract(fields,rows).passed).toBe(true);expect(evaluateContract(fields,rows).compliantRows).toBe(2);});
+it("detects missing, unexpected and type-mismatched fields",()=>{const rows:ContractRow[]=[{customer_id:"C-1",amount:"12",created_at:"not-a-date",extra:"x"},{amount:4,created_at:"2026-12-02"}];const result=evaluateContract(fields,rows);expect(result.nonCompliantRows).toBe(2);expect(result.drift.map(x=>x.kind)).toEqual(["type_mismatch","type_mismatch","missing_required","unexpected"]);});
+it("applies compliance thresholds and handles optional fields",()=>{const rows:ContractRow[]=[{customer_id:"C-1",amount:12,created_at:"2026-12-01"},{customer_id:"C-2",amount:4,created_at:"2026-12-02",active:true}];expect(evaluateContract(fields,rows,50).passed).toBe(true);expect(evaluateContract(fields,rows,100).passed).toBe(true);});
+it("rejects invalid definitions and unbounded samples",()=>{expect(()=>evaluateContract([{name:"bad name",type:"string",required:true}],[{x:"a"}])).toThrow();expect(()=>evaluateContract([{name:"x",type:"string",required:true},{name:"x",type:"number",required:false}],[{x:"a"}])).toThrow();expect(()=>evaluateContract(fields,[])).toThrow();expect(()=>evaluateContract(fields,Array.from({length:501},()=>({customer_id:"x",amount:1,created_at:"2026-12-01"})))).toThrow();});
+});

@@ -34,3 +34,13 @@ Roles: owner, admin, data_steward, data_engineer, analyst, reviewer. API authori
 - Supported deterministic expressions: `not_null:field`, `unique:field`, `allowed_values:field:value1,value2`, `number_range:field:min:max`, `max_age_days:field:days`, `same_as:fieldA:fieldB`. The expression operation must match the registered rule dimension.
 - Pass rate is successful sample rows divided by sample count. A rule passes when its pass rate meets or exceeds its configured threshold. Run records include per-rule pass rate, passed/failed row counts, severity and methodology version `dataatlas-profile-v1`.
 - Only owner, admin, data_steward and data_engineer roles can execute a profile. Reads require active organization membership. A profile cannot be run against an asset or rules from another organization.
+
+## Data contracts and schema drift — Milestone 4
+
+- `GET /organizations/:organizationId/data-contracts?assetId=:assetId&status=active` — list contracts for the active tenant.
+- `POST /organizations/:organizationId/data-contracts` — create a contract with `assetId`, `name`, `fields` (1–100 entries of `{name,type,required}`), `passThreshold` and optional draft/active status.
+- `PATCH /organizations/:organizationId/data-contracts/:contractId/revisions` — create a new version using `expectedVersion`, a complete replacement `fields` list, and optional threshold/description. Previous field definitions are preserved in the contract revision history; stale versions receive HTTP 409.
+- `PATCH /organizations/:organizationId/data-contracts/:contractId/status` — set draft, active or deprecated.
+- `POST /organizations/:organizationId/data-contracts/:contractId/checks` — validate 1–500 sample objects against an active contract. Types are string, number, boolean and date. Reports missing required, unexpected and type-mismatched fields.
+- `GET /organizations/:organizationId/data-contract-checks?contractId=:id&assetId=:id` — list aggregate check history.
+- Raw sample values are processed in memory and not stored. Check history records contract version, sample counts, compliance rate, drift metadata and actor. Writes require owner/admin/data_steward/data_engineer (status changes: owner/admin/data_steward); all queries are tenant-scoped and audited.
