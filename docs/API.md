@@ -44,3 +44,14 @@ Roles: owner, admin, data_steward, data_engineer, analyst, reviewer. API authori
 - `POST /organizations/:organizationId/data-contracts/:contractId/checks` — validate 1–500 sample objects against an active contract. Types are string, number, boolean and date. Reports missing required, unexpected and type-mismatched fields.
 - `GET /organizations/:organizationId/data-contract-checks?contractId=:id&assetId=:id` — list aggregate check history.
 - Raw sample values are processed in memory and not stored. Check history records contract version, sample counts, compliance rate, drift metadata and actor. Writes require owner/admin/data_steward/data_engineer (status changes: owner/admin/data_steward); all queries are tenant-scoped and audited.
+
+
+## Access review and certification — Milestone 5
+
+- `GET/POST /organizations/:organizationId/access-review-campaigns` — list campaigns or create a draft with a unique organization-scoped code, review period, due date and 1–100 declared access entries.
+- Entries identify a user, service account, group or role, access level and business justification against active assets in the same tenant.
+- `GET /organizations/:organizationId/access-review-campaigns/:campaignId` — retrieve the campaign, its entries and decision summary.
+- `PATCH /organizations/:organizationId/access-review-campaigns/:campaignId/status` — activate, complete or cancel a campaign. Completion is blocked while entries remain pending.
+- `PATCH /organizations/:organizationId/access-review-campaigns/:campaignId/entries/:entryId/decision` — record a one-time retain, revoke-recommended or exception decision with mandatory rationale.
+- Campaign management requires owner/admin/data_steward; decisions require owner/admin/data_steward/reviewer. Every read and write is organization-scoped; mutations are audited.
+- A revoke decision is an auditable recommendation only. No external access discovery or permission revocation is performed.

@@ -53,3 +53,11 @@ Production must supply a high-entropy JWT_ACCESS_SECRET from a secret manager an
 - Run bounded sample checks against active contracts to identify missing required fields, unexpected fields and type mismatches.
 - Store only aggregate conformance counts, compliance rates, drift field/type metadata, contract version and actor; sample values are processed in memory and are not retained.
 - Contract lifecycle supports draft, active and deprecated states. Checks and changes are tenant-scoped, RBAC-protected and audit logged. No live source connector or automated schema scanner is claimed.
+
+
+## Milestone 5 — Data access review and certification
+
+- Create tenant-scoped access review campaigns with a defined review period, due date and 1–100 declared access entries tied to active catalog assets.
+- Record user, service-account, group or role access references, access levels and business justifications.
+- Reviewers record retain, revoke-recommended or exception decisions with mandatory rationale. Campaign completion requires every entry to be decided.
+- Campaigns, entries and decisions are tenant-scoped, role-gated and audit logged. Revoke is a recommendation only; no external permissions are changed and no connector-based access discovery is claimed.
