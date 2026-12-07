@@ -61,3 +61,58 @@ Production must supply a high-entropy JWT_ACCESS_SECRET from a secret manager an
 - Record user, service-account, group or role access references, access levels and business justifications.
 - Reviewers record retain, revoke-recommended or exception decisions with mandatory rationale. Campaign completion requires every entry to be decided.
 - Campaigns, entries and decisions are tenant-scoped, role-gated and audit logged. Revoke is a recommendation only; no external permissions are changed and no connector-based access discovery is claimed.
+
+
+---
+
+## Enterprise project guide
+
+### Product positioning
+Data governance teams discover assets, assign stewardship, track lineage and quality, manage contracts and coordinate access review and certification.
+
+### Capability map
+- Data governance command center
+- Enterprise data asset catalog
+- Business glossary and ownership
+- Data lineage explorer
+- Quality rule library
+- Quality profiling results
+- Data contract registry
+- Schema drift review
+- Access review campaigns
+- Certification decision workspace
+- Policy exception tracking
+- Governance audit explorer
+
+### Architecture and engineering approach
+Build on the repository's existing React, TypeScript, Express and MongoDB/Mongoose foundation. Keep domain rules and authorization in the API, validate untrusted input at boundaries, and preserve tenant scope and auditable workflow decisions where implemented.
+
+### Security and operational guidance
+- Keep production secrets outside source control; use managed secret injection and HTTPS.
+- Apply least privilege, bounded pagination, validated lifecycle transitions and server-side authorization.
+- Treat the frontend as a user-experience layer, not a security boundary.
+- The feature and integration boundaries documented in the milestone notes remain authoritative.
+
+### Quality gates
+Run the repository's documented typecheck, test, lint/format and build commands before release. Verify CI against the exact commit being reviewed.
+
+### Industry-aligned roadmap candidates
+Potential future investments include SSO/MFA, lifecycle-based provisioning, event-driven integrations with retry/idempotency contracts, richer observability and service objectives, accessibility verification, retention controls, recovery exercises and threat-model review. These are candidates, not claims of delivered functionality.
+
+## Illustrative dashboard gallery
+The 12 dashboard concepts below are arranged in a **single vertical column**. All records, counts and chart values are fictional sample data. These are illustrative mockups, not captured product screenshots, live metrics or proof that every pictured workflow is implemented.
+
+![DataAtlas — 12 illustrative dashboard concepts](docs/assets/dashboard-gallery.svg)
+
+1. **Data governance command center** — A concept view showing the workflow context, operational signals and review priorities for data governance command center.
+2. **Enterprise data asset catalog** — A concept view showing the workflow context, operational signals and review priorities for enterprise data asset catalog.
+3. **Business glossary and ownership** — A concept view showing the workflow context, operational signals and review priorities for business glossary and ownership.
+4. **Data lineage explorer** — A concept view showing the workflow context, operational signals and review priorities for data lineage explorer.
+5. **Quality rule library** — A concept view showing the workflow context, operational signals and review priorities for quality rule library.
+6. **Quality profiling results** — A concept view showing the workflow context, operational signals and review priorities for quality profiling results.
+7. **Data contract registry** — A concept view showing the workflow context, operational signals and review priorities for data contract registry.
+8. **Schema drift review** — A concept view showing the workflow context, operational signals and review priorities for schema drift review.
+9. **Access review campaigns** — A concept view showing the workflow context, operational signals and review priorities for access review campaigns.
+10. **Certification decision workspace** — A concept view showing the workflow context, operational signals and review priorities for certification decision workspace.
+11. **Policy exception tracking** — A concept view showing the workflow context, operational signals and review priorities for policy exception tracking.
+12. **Governance audit explorer** — A concept view showing the workflow context, operational signals and review priorities for governance audit explorer.
