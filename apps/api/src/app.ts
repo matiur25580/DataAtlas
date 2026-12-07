@@ -9,6 +9,7 @@ import { healthRouter } from "./routes/health.routes.js";
 import { authRouter } from "./modules/identity/auth.routes.js";
 import { authenticate } from "./modules/identity/auth.middleware.js";
 import { catalogRouter } from "./modules/catalog/catalog.routes.js";
+import { accessReviewRouter } from "./modules/catalog/access-review.routes.js";
 import { notFoundHandler } from "./middleware/not-found.js";
 import { errorHandler } from "./middleware/error-handler.js";
 export const app = express();
@@ -24,5 +25,6 @@ app.get("/", (_req, res) => res.json({ name: "DataAtlas API", version: "0.2.0" }
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/organizations/:organizationId", authenticate, catalogRouter);
+app.use("/api/organizations/:organizationId", authenticate, accessReviewRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
