@@ -18,6 +18,9 @@ DataAtlas is an enterprise data governance platform for discovering, classifying
 Web: http://localhost:5175 · API: http://localhost:4200
 
 ## API overview
+
+- [Detailed API reference](docs/API.md)
+- [Security test matrix and prioritized coverage gaps](docs/security-test-matrix.md)
 - POST /api/auth/register, /login, /refresh, /logout; GET /api/auth/me
 - GET /api/organizations/:organizationId/members and /audit-events
 - GET/POST/PATCH /api/organizations/:organizationId/assets
