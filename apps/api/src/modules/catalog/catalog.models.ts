@@ -10,7 +10,7 @@ const ruleSchema = new Schema({ organizationId: { type: Schema.Types.ObjectId, r
 ruleSchema.index({ organizationId: 1, assetId: 1, name: 1 }, { unique: true });
 const requestSchema = new Schema({ organizationId: { type: Schema.Types.ObjectId, required: true, index: true }, assetId: { type: Schema.Types.ObjectId, ref: "DataAsset", required: true }, requestType: { type: String, enum: ["access", "classification_change", "ownership_change", "policy_exception"], required: true }, title: { type: String, required: true }, justification: { type: String, required: true }, requestedBy: { type: Schema.Types.ObjectId, required: true }, reviewerId: Schema.Types.ObjectId, status: { type: String, enum: ["submitted", "in_review", "approved", "rejected", "cancelled"], default: "submitted" }, decisionNote: String, decidedAt: Date }, base);
 requestSchema.index({ organizationId: 1, status: 1, createdAt: -1 });
-export const DataAsset: mongoose.Model<any> = (mongoose.models.DataAsset as mongoose.Model<any> | undefined) ?? mongoose.model<any>("DataAsset", assetSchema);
-export const LineageEdge: mongoose.Model<any> = (mongoose.models.LineageEdge as mongoose.Model<any> | undefined) ?? mongoose.model<any>("LineageEdge", lineageSchema);
-export const QualityRule: mongoose.Model<any> = (mongoose.models.QualityRule as mongoose.Model<any> | undefined) ?? mongoose.model<any>("QualityRule", ruleSchema);
-export const GovernanceRequest: mongoose.Model<any> = (mongoose.models.GovernanceRequest as mongoose.Model<any> | undefined) ?? mongoose.model<any>("GovernanceRequest", requestSchema);
+export const DataAsset: mongoose.Model<any> = (mongoose.models.DataAsset ?? mongoose.model<any>("DataAsset", assetSchema)) as mongoose.Model<any>;
+export const LineageEdge: mongoose.Model<any> = (mongoose.models.LineageEdge ?? mongoose.model<any>("LineageEdge", lineageSchema)) as mongoose.Model<any>;
+export const QualityRule: mongoose.Model<any> = (mongoose.models.QualityRule ?? mongoose.model<any>("QualityRule", ruleSchema)) as mongoose.Model<any>;
+export const GovernanceRequest: mongoose.Model<any> = (mongoose.models.GovernanceRequest ?? mongoose.model<any>("GovernanceRequest", requestSchema)) as mongoose.Model<any>;

@@ -38,7 +38,7 @@ const campaignInput = z.object({
 router.get("/access-review-campaigns", async (req, res, next) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1), limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
-    const filter: Record<string, unknown> = { organizationId: org(req) };
+    const filter: any = { organizationId: org(req) };
     if (typeof req.query.status === "string" && ["draft","active","completed","cancelled"].includes(req.query.status)) filter.status = req.query.status;
     const [items,total] = await Promise.all([
       AccessReviewCampaign.find(filter).sort({ dueDate: 1, createdAt: -1 }).skip((page-1)*limit).limit(limit).populate("ownerId","fullName email").lean(),

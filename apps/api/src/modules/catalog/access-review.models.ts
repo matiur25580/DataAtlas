@@ -33,5 +33,5 @@ const entrySchema = new Schema({
 }, base);
 entrySchema.index({ organizationId: 1, campaignId: 1, decision: 1 });
 entrySchema.index({ organizationId: 1, campaignId: 1, assetId: 1, principalReference: 1, accessLevel: 1 }, { unique: true });
-export const AccessReviewCampaign = (mongoose.models.AccessReviewCampaign as mongoose.Model<any> | undefined) ?? mongoose.model<any>("AccessReviewCampaign", campaignSchema);
-export const AccessReviewEntry = (mongoose.models.AccessReviewEntry as mongoose.Model<any> | undefined) ?? mongoose.model<any>("AccessReviewEntry", entrySchema);
+export const AccessReviewCampaign = (mongoose.models.AccessReviewCampaign ?? mongoose.model<any>("AccessReviewCampaign", campaignSchema)) as mongoose.Model<any>;
+export const AccessReviewEntry = (mongoose.models.AccessReviewEntry ?? mongoose.model<any>("AccessReviewEntry", entrySchema)) as mongoose.Model<any>;
