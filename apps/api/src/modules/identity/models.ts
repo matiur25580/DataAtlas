@@ -11,4 +11,4 @@ export const User: mongoose.Model<any> = (mongoose.models.User ?? mongoose.model
 export const Organization: mongoose.Model<any> = (mongoose.models.Organization ?? mongoose.model<any>("Organization", organizationSchema)) as mongoose.Model<any>;
 export const Membership: mongoose.Model<any> = (mongoose.models.Membership ?? mongoose.model<any>("Membership", membershipSchema)) as mongoose.Model<any>;
 export const Session: mongoose.Model<any> = (mongoose.models.Session ?? mongoose.model<any>("Session", sessionSchema)) as mongoose.Model<any>;
-export const AuditEvent: mongoose.Model<any> = (mongoose.models.AuditEvent as mongoose.Model<any> | undefined) ?? mongoose.model<any>("AuditEvent", auditSchema);
+export const AuditEvent: mongoose.Model<any> = (mongoose.models.AuditEvent ?? mongoose.model<any>("AuditEvent", auditSchema)) as mongoose.Model<any>;
